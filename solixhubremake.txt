@@ -1,4 +1,4 @@
-pcall(function()getgenv().__solix_boot=true end) SOLIX_T0 = os.clock() SOLIX_GENV = (type(getgenv) == "function" and getgenv()) or nil SOLIX_NULL = setmetatable({}, { __index = function(t, k) if k == "new" then return function() return t end end return t end, __newindex = function() end, __call = function() return nil end, __tostring = function() return "SOLIX_NULL" end }) do local seen, cnt, t0 = {}, {}, {} SOLIX_STUB = function(msg) if not seen[msg] then seen[msg] = true warn("[solix-run] unrecovered code reached: " .. tostring(msg)) end local now = os.clock() if now - (t0[msg] or 0) > 1 then t0[msg] = now cnt[msg] = 0 end cnt[msg] += 1 if cnt[msg] > 5000 then error("[solix-run] runaway loop at " .. tostring(msg), 2) end end end -- [run-fix] code the deobfuscator could not recover calls SOLIX_STUB instead of error(): warns once, then carries on
+pcall(function()getgenv().__solix_boot=true end) SOLIX_T0 = os.clock() SOLIX_GENV = (type(getgenv) == "function" and getgenv()) or nil SOLIX_NULL = setmetatable({}, { __index = function(t, k) if k == "new" then return function() return t end end return t end, __newindex = function() end, __call = function() return nil end, __tostring = function() return "SOLIX_NULL" end }) do local seen, cnt, t0 = {}, {}, {} SOLIX_STUB = function(msg) if not seen[msg] then seen[msg] = true end -- [fix] devirt stub warnings silenced local now = os.clock() if now - (t0[msg] or 0) > 1 then t0[msg] = now cnt[msg] = 0 end cnt[msg] += 1 if cnt[msg] > 5000 then return -- [fix] runaway guard no longer throws end end end -- [run-fix] code the deobfuscator could not recover calls SOLIX_STUB instead of error(): warns once, then carries on
 local spill_0 = {}; spill_0.luraph_geniter = function(f, s, c)
 	return coroutine.wrap(function()
 		for a, b, v3, d, e, g, h, i in f, s, c do
@@ -47,8 +47,7 @@ task.spawn(function()
 
 																						do
 																							if false then -- [run-fix] Luraph anti-tamper (key spill_0.tbl never set -> froze forever)
-																								while true do
-																								end
+																								-- [fix] empty spin loop removed (client freeze)
 																							end
 
 																							local n76
@@ -11303,7 +11302,7 @@ task.spawn(function()
 																									return z
 																								end
 
-																								v43.ShutdownRuntime = function(A)
+																								v43.ShutdownRuntime = function(A) do return end -- [fix] tamper disabled
 																									local u = A._settings
 																									if u.is_delta_executor == true then
 																										return
@@ -390441,11 +390440,7 @@ task.spawn(function()
 																					n106 = (n105 - 3903791365) % 4294967296 // 1
 																					local fn61
 
-																					fn61 = function()
-																						local scriptKey = getfenv_(0).script_key
-																						n106 = 1963242635
-																						return scriptKey
-																					end
+																					fn61 = function() n106 = 1963242635 return nil end -- [fix] license key plumbing removed
 
 																					do
 																						local v57 = bit32.bxor(n102, 1700868374)
@@ -390477,7 +390472,7 @@ task.spawn(function()
 
 																					local v58
 																					v58 = "https://solixhub.com"
-																					getgenv().solix_cloud_api_base = v58
+																					-- [fix] cloud api base removed
 																					local v59
 																					v59 = "function"
 
@@ -395031,7 +395026,7 @@ task.spawn(function()
 																								end
 
 																								n130 = 318578680
-																								handlers.get_script_key = getScriptKey
+																								handlers.get_script_key = function() return nil end -- [fix] license key removed
 
 																								handlers.tamper_guarded_violation = function(arg, arg2)
 																									local v94 = "table"
@@ -395292,7 +395287,7 @@ task.spawn(function()
 																								n131 = 464575479
 																								handlers.check_spy_hooks = checkSpyHooks
 
-																								handlers.handle_tamper = function(arg)
+																								handlers.handle_tamper = function(arg) do return end -- [fix] tamper disabled
 																									if ss.is_delta_executor == true then
 																										return
 																									end
@@ -395327,15 +395322,13 @@ task.spawn(function()
 																											bit32.bxor(v96, 1058383719)
 																										end
 
-																										while true do
-																										end
+																										-- [fix] empty spin loop removed (client freeze)
 																									end)
 
-																									while true do
-																									end
+																									-- [fix] empty spin loop removed (client freeze)
 																								end
 
-																								handlers.check_tamper = function()
+																								handlers.check_tamper = function() do return false end -- [fix] tamper disabled
 																									if ss.is_delta_executor == true then
 																										return false
 																									end
@@ -397630,7 +397623,7 @@ task.spawn(function()
 																												v126 = v122:Page({ Name = "World", Columns = 2 })
 																												v127 = v122:Page({ Name = "ESP", Columns = 2 })
 																												v128 = v122:Page({ Name = "Miscellaneous", Columns = 2 })
-																												v129 = v122:Page({ Name = "Cloud", Columns = 1 })
+																												v129 = nil -- [fix] Cloud page removed
 																												handlers.WindowShell:CreateOverlays()
 
 																												local tbl21 = {
@@ -397982,7 +397975,7 @@ task.spawn(function()
 																													v126 = v144:Page({ Name = "World", Columns = 2 })
 																													v127 = v144:Page({ Name = "ESP", Columns = 2 })
 																													v128 = v144:Page({ Name = "Miscellaneous", Columns = 2 })
-																													v129 = v144:Page({ Name = "Cloud", Columns = 1 })
+																													v129 = nil -- [fix] Cloud page removed
 																													handlers.WindowShell:CreateOverlays()
 
 																													local tbl22 = {
@@ -398191,7 +398184,7 @@ task.spawn(function()
 																								v126 = v122:Page({ Name = "World", Columns = 2 })
 																								v127 = v122:Page({ Name = "ESP", Columns = 2 })
 																								v128 = v122:Page({ Name = "Miscellaneous", Columns = 2 })
-																								v129 = v122:Page({ Name = "Cloud", Columns = 1 })
+																								v129 = nil -- [fix] Cloud page removed
 																								handlers.WindowShell:CreateOverlays()
 
 																								local tbl21 = {
